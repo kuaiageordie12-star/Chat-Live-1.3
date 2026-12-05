@@ -1,0 +1,190 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><title>Chat & Live</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, minimum-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<link rel="manifest" href="manifest.json"><meta name="theme-color" content="#000000"><link rel="apple-touch-icon" href="icon-192.png"><link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23000'/%3E%3Ctext x='6' y='28' font-size='20' font-weight='bold' fill='%230b2a8f'%3EChat%3C/text%3E%3Ctext x='24' y='42' font-size='16' fill='%230a6b30'%3E%26%3C/text%3E%3Ctext x='6' y='58' font-size='20' font-weight='bold' fill='%23a30d12'%3ELive%3C/text%3E%3C/svg%3E">
+<link href="https://fonts.googleapis.com/css2?family=Allerta+Stencil&display=swap" rel="stylesheet">
+<style>
+:root{--bl:#0b2a6f;--rd:#d01a22;--or:#d2691e;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+html,body{height:100%;margin:0;background:#000;color:#e8ecf5;font:18px/1.45 "Helvetica Neue",Arial,sans-serif}
+*{box-sizing:border-box}[hidden]{display:none!important}
+.logo{font:400 15vw/1 "Allerta Stencil",Impact,sans-serif;margin:0;white-space:nowrap}
+.logo.sm{font-size:34px;text-align:center;padding:6px}
+.logo b{font-weight:400}
+.c{color:#0b2a8f;text-shadow:1px 1px #071a52,2px 2px #071a52,3px 3px #05123d,4px 4px #05123d,5px 5px 6px #000}
+.a{color:#0a6b30;text-shadow:1px 1px #064a20,2px 2px #064a20,3px 3px #033512,4px 4px #033512,5px 5px 6px #000}
+.l{color:#a30d12;text-shadow:1px 1px #6e080c,2px 2px #6e080c,3px 3px #4a0508,4px 4px #4a0508,0 0 12px rgba(255,255,255,.9),0 0 26px rgba(255,255,255,.55)}
+.sm .c,.sm .a,.sm .l{text-shadow:1px 1px #000,2px 2px #000,0 0 8px rgba(255,255,255,.4)}
+#splash{position:fixed;inset:0;background:#000;display:flex;align-items:center;justify-content:center;z-index:9}
+#splash .logo{animation:sp 4.2s forwards}
+@keyframes sp{0%{transform:scale(.2);opacity:0}8%{transform:scale(1.3);opacity:1}14%{transform:scale(.85)}20%{transform:scale(1.12)}26%{transform:scale(.96)}32%{transform:scale(1)}100%{transform:scale(1);opacity:0}}
+#app{display:flex;flex-direction:column;height:100%}
+main{flex:1;overflow:auto;padding:10px 14px}
+nav{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;padding:8px}
+.mode{position:relative;overflow:hidden;background:var(--bl);color:var(--rd);font-weight:700;border:0;border-radius:14px;padding:16px 10px;min-height:58px;font-size:18px;text-align:center;cursor:pointer;font:inherit;font-size:18px;font-weight:700;touch-action:manipulation}
+nav .mode{font-size:17px;padding:14px 2px}.mode.on{outline:2px solid var(--rd)}
+.sp{position:absolute;width:90px;height:90px;margin:-45px;border-radius:50%;background:radial-gradient(#ffa032,#d2691e 40%,transparent 70%);animation:sk .5s forwards;pointer-events:none}
+@keyframes sk{from{transform:scale(0);opacity:1}to{transform:scale(2.2);opacity:0}}
+.row{display:flex;align-items:center;gap:12px;margin:10px 0;text-align:left}
+.av{width:58px;height:58px;border-radius:50%;background:#123;object-fit:cover;border:3px solid #444;flex:none;display:flex;align-items:center;justify-content:center;color:#fff;font-weight:700}
+.av.on{border-color:#19e65a;box-shadow:0 0 10px #19e65a}
+input,select{background:#050f2a;color:#fff;border:1px solid var(--bl);border-radius:10px;padding:14px;font:inherit;font-size:18px;width:100%}
+.bar{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}.bar .mode{flex:1 1 40%}.bar input{flex:1 1 100%}
+.msgs{display:flex;flex-direction:column;gap:6px;margin:8px 0}
+.m{max-width:85%;padding:12px 14px;border-radius:12px;background:#111c3a}.m.me{align-self:flex-end;background:var(--bl)}
+.m audio{max-width:100%}
+#grid,#watch{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+video{width:100%;background:#0a0f20;border-radius:10px}
+h3{color:var(--rd);margin:12px 0 4px}small,.hint{color:#9aa6c4}
+.pat{display:grid;grid-template-columns:repeat(3,76px);gap:18px;justify-content:center;margin:14px}
+.pat i{width:76px;height:76px;border-radius:50%;background:var(--bl);cursor:pointer}.pat i.s{background:var(--or)}
+#lock{position:fixed;inset:0;background:#000;z-index:8;padding:24px}
+/*big-touch*/
+html,body,*{touch-action:manipulation;-webkit-text-size-adjust:100%;text-size-adjust:100%}
+html,body{font-size:19px}
+main{padding:12px 14px}
+nav{gap:8px;padding:10px}
+.mode{min-height:60px;padding:18px 10px;border-radius:16px;font-size:19px}
+nav .mode{padding:18px 2px;font-size:17px}
+.row{width:100%;margin:10px 0}
+.av{width:62px;height:62px;font-size:26px}
+input,select{padding:16px;min-height:58px;font-size:19px;border-radius:12px}
+input[type=range]{padding:0;min-height:48px}
+.bar{gap:10px;margin:14px 0}
+.msgs{gap:10px}
+.m{max-width:90%;font-size:19px;border-radius:16px}
+#grid,#watch{grid-template-columns:1fr;gap:12px}
+h3{font-size:24px;margin:18px 0 8px}
+.logo.sm{font-size:36px}
+.pat{grid-template-columns:repeat(3,84px);gap:20px}.pat i{width:84px;height:84px}
+</style></head><body>
+<div id="splash"><h1 class="logo"><b class="c">Chat</b><b class="a">&amp;</b><b class="l">Live</b></h1></div>
+<div id="app">
+<h1 class="logo sm"><b class="c">Chat</b><b class="a">&amp;</b><b class="l">Live</b></h1>
+<main>
+<p id="msg" class="hint"></p>
+<section id="signup" hidden><h3>Create your account</h3><input id="nm" placeholder="Display name" maxlength="24"><div class="bar"><button class="mode" id="go">Create account</button></div></section>
+
+<section id="v-chats" hidden>
+ <div id="list"><input id="q" placeholder="Search people to add as friends…"><div id="res"></div><h3>Friends</h3><div id="fr"></div></div>
+ <div id="chat" hidden><div class="row"><button class="mode" id="back">←</button><b id="cw"></b></div><div class="msgs" id="ms"></div>
+ <div class="bar"><input id="tx" placeholder="Message"><button class="mode" id="vn">🎤</button><button class="mode" id="snd">Send</button></div></div>
+</section>
+
+<section id="v-call" hidden><h3>Video call</h3><p class="hint">Everyone who taps Join is in the same call.</p>
+ <div class="bar"><button class="mode" id="cj">Join call</button><button class="mode" id="cm">Mic on</button><button class="mode" id="cs">Sound on</button></div>
+ <input type="range" id="vol" min="0" max="1" step=".05" value="1" aria-label="Volume">
+ <div id="grid"></div></section>
+
+<section id="v-live" hidden><h3>Go live</h3>
+ <select id="lk"><option value="a">Audio live (radio)</option><option value="v">Video live (TV)</option></select><div style="height:6px"></div>
+ <select id="lm"><option value="t">Mode 1: I talk, viewers listen/watch</option><option value="c">Mode 2: viewers can comment live</option></select>
+ <p class="hint">Beat or music from your files (optional):</p><input type="file" id="beat" accept="audio/*">
+ <div class="bar"><button class="mode" id="lg">● Go Live</button><button class="mode" id="lr" hidden>⏺ Record</button></div>
+ <video id="prev" muted autoplay playsinline hidden></video>
+ <div id="cm2" hidden><h3>Comments</h3><div class="msgs" id="cl"></div><div class="bar" id="cin" hidden><input id="ct" placeholder="Comment"><button class="mode" id="cb">Send</button></div></div>
+ <h3>Live now</h3><div id="now" class="hint">Nobody is live.</div><div id="watch"></div>
+ <h3>Saved recordings</h3><div id="recs"></div></section>
+
+<section id="v-me" hidden><h3>Profile</h3><div class="row"><img id="pic" class="av" alt=""><input type="file" id="pf" accept="image/*"></div>
+ <h3>Lock profile</h3><select id="lt"><option value="pin">PIN</option><option value="pw">Password</option><option value="pt">Pattern</option></select>
+ <div id="ls"></div><div class="bar"><button class="mode" id="lset">Set lock</button><button class="mode" id="lclr">Remove lock</button></div></section>
+</main>
+<nav><button class="mode" data-v="chats">Chats</button><button class="mode" data-v="call">Call</button><button class="mode" data-v="live">Live</button><button class="mode" data-v="me">Profile</button></nav>
+</div>
+<div id="lock" hidden><h3>Profile locked</h3><div id="lbox"></div></div>
+<script>
+const $=s=>document.querySelector(s),E=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e};
+let db,room,me={},sid=Math.random().toString(36).slice(2),users={},peers=[],cur=null,unsub=null,pcs={},ls=null,inCall=false,vol=1,spk=true,live=null,rec=null,unlocked=false;
+const ICE={iceServers:[{urls:"stun:stun.l.google.com:19302"}]};
+const fr=()=>{try{return JSON.parse(localStorage.getItem("fr")||"[]")}catch(e){return[]}};
+document.addEventListener("pointerdown",e=>{const m=e.target.closest(".mode");if(!m)return;const r=m.getBoundingClientRect(),s=E("span","sp");s.style.left=e.clientX-r.left+"px";s.style.top=e.clientY-r.top+"px";m.appendChild(s);setTimeout(()=>s.remove(),500)});
+setTimeout(()=>$("#splash").remove(),4300);
+
+let standalone=false;
+async function boot(){
+ if(typeof claude==="undefined"){standalone=true;me={id:"local",name:"Me",pic:localStorage.getItem("pic")||""};$("#msg").textContent="Offline mode: Live recording, beats and the profile lock work. Chat and calls need a server.";show("live");return}
+ const u=await claude.use("user");db=await claude.use("db");room=await claude.use("room");
+ if(!u||!db){$("#msg").textContent="Please open this page while signed in to claude.ai to use accounts.";return}
+ me.id=await u.id();const d=await db.doc("users/"+me.id).get();
+ if(d.exists){Object.assign(me,d.data());start()}else $("#signup").hidden=false}
+$("#go").onclick=async()=>{const n=$("#nm").value.trim();if(!n)return;me.name=n;me.pic="";await db.doc("users/"+me.id).set({name:n,pic:""});$("#signup").hidden=true;start()};
+function start(){
+ db.collection("users").onSnapshot(s=>{users={};s.docs.forEach(x=>users[x.id]=x.data());drawList();pic()});
+ if(room){room.presence({sid,uid:me.id});room.onPeers(c=>{peers=c.peers;c.left.forEach(p=>drop(p.presence.sid));drawList();drawNow()});room.on("sig",onSig);room.on("cmt",e=>{if(e.data&&live?e.data.l===sid:watching&&e.data&&e.data.l===watching)cmt(e.data)})}
+ show("chats")}
+function show(v){if(standalone&&(v==="chats"||v==="call")){$("#msg").textContent="Chats and calls need online accounts, which this GitHub version does not have yet.";return}
+ ["chats","call","live","me"].forEach(x=>$("#v-"+x).hidden=x!==v);document.querySelectorAll("nav .mode").forEach(b=>b.classList.toggle("on",b.dataset.v===v));if(v==="me")openMe();if(v==="live")drawRecs()}
+document.querySelectorAll("nav .mode").forEach(b=>b.onclick=()=>show(b.dataset.v));
+const online=id=>peers.some(p=>p.presence&&p.presence.uid===id);
+function av(id,u){const a=u.pic?E("img","av"):E("div","av",(u.name||"?")[0].toUpperCase());if(u.pic)a.src=u.pic;if(online(id))a.classList.add("on");return a}
+function drawList(){const f=fr(),q=$("#q").value.trim().toLowerCase();$("#fr").replaceChildren();$("#res").replaceChildren();
+ Object.entries(users).forEach(([id,u])=>{if(id===me.id)return;
+  if(f.includes(id)){const r=E("button","mode row");r.append(av(id,u),E("span",0,u.name+(online(id)?" · online":"")));r.onclick=()=>openChat(id);$("#fr").append(r)}
+  else if(q&&(u.name||"").toLowerCase().includes(q)){const r=E("div","row");r.append(av(id,u),E("span",0,u.name));const b=E("button","mode","Add");b.onclick=()=>{localStorage.setItem("fr",JSON.stringify([...f,id]));drawList()};r.append(b);$("#res").append(r)}});
+ if(!$("#fr").children.length)$("#fr").append(E("p","hint","No friends yet. Search a name above and tap Add."))}
+$("#q").oninput=drawList;
+const key=()=>[me.id,cur].sort().join("_");
+function openChat(id){cur=id;$("#list").hidden=true;$("#chat").hidden=false;$("#cw").textContent=users[id].name;unsub&&unsub();
+ unsub=db.collection("msgs").where("k","==",key()).onSnapshot(s=>{const a=s.docs.map(x=>x.data()).sort((x,y)=>x.t-y.t),b=$("#ms");b.replaceChildren();
+  a.forEach(m=>{const d=E("div","m"+(m.from===me.id?" me":""));if(m.aud){const au=E("audio");au.controls=true;au.src=m.aud;d.append(au)}else d.textContent=m.text;b.append(d)});b.lastChild&&b.lastChild.scrollIntoView()})}
+$("#back").onclick=()=>{unsub&&unsub();$("#chat").hidden=true;$("#list").hidden=false};
+const send=o=>db.doc("msgs/"+Date.now()+"_"+me.id).set({k:key(),from:me.id,t:Date.now(),...o});
+$("#snd").onclick=()=>{const t=$("#tx").value.trim();if(t){send({text:t});$("#tx").value=""}};
+let vr=null;$("#vn").onclick=async()=>{if(vr){vr.stop();return}
+ const s=await navigator.mediaDevices.getUserMedia({audio:true}),ch=[];vr=new MediaRecorder(s,{audioBitsPerSecond:24000});vr.ondataavailable=e=>ch.push(e.data);$("#vn").textContent="⏹";
+ vr.onstop=()=>{s.getTracks().forEach(t=>t.stop());const f=new FileReader();f.onload=()=>send({aud:f.result});f.readAsDataURL(new Blob(ch,{type:vr.mimeType}));vr=null;$("#vn").textContent="🎤"};setTimeout(()=>vr&&vr.stop(),20000)};
+
+function mk(to,stream,x){const p=new RTCPeerConnection(ICE);pcs[to]=p;p.x=x;stream&&stream.getTracks().forEach(t=>p.addTrack(t,stream));
+ p.onicecandidate=e=>e.candidate&&room.emit("sig",{to,from:sid,c:e.candidate.toJSON()});
+ p.ontrack=e=>{let v=document.getElementById("r"+to);if(!v){v=E("video");v.id="r"+to;v.autoplay=true;v.playsInline=true;(x==="call"?$("#grid"):$("#watch")).append(v)}v.srcObject=e.streams[0];v.volume=vol;v.muted=!spk};return p}
+async function offer(to,st,x){const p=mk(to,st,x);await p.setLocalDescription(await p.createOffer());room.emit("sig",{to,from:sid,o:p.localDescription.toJSON(),x})}
+async function onSig({data:d}){if(!d||d.to!==sid)return;let p=pcs[d.from];
+ if(d.o){p&&p.close();p=mk(d.from,d.x==="call"?ls:null,d.x);await p.setRemoteDescription(d.o);await p.setLocalDescription(await p.createAnswer());room.emit("sig",{to:d.from,from:sid,a:p.localDescription.toJSON()})}
+ else if(d.a&&p)await p.setRemoteDescription(d.a);else if(d.c&&p)p.addIceCandidate(d.c).catch(()=>{});
+ else if(d.w&&live)offer(d.from,live.out,"live")}
+function drop(s){if(pcs[s]){pcs[s].close();delete pcs[s]}const v=document.getElementById("r"+s);v&&v.remove()}
+$("#cj").onclick=async()=>{if(inCall){inCall=false;Object.keys(pcs).forEach(drop);ls.getTracks().forEach(t=>t.stop());ls=null;room.presence({inCall:null});$("#cj").textContent="Join call";return}
+ ls=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true,autoGainControl:true},video:true});inCall=true;$("#cj").textContent="Leave call";
+ const me2=E("video");me2.muted=true;me2.autoplay=true;me2.playsInline=true;me2.id="r"+sid;me2.srcObject=ls;$("#grid").append(me2);
+ await room.presence({inCall:true});peers.forEach(p=>p.presence&&p.presence.inCall&&p.presence.sid!==sid&&offer(p.presence.sid,ls,"call"))};
+$("#cm").onclick=()=>{if(!ls)return;const t=ls.getAudioTracks()[0];t.enabled=!t.enabled;$("#cm").textContent=t.enabled?"Mic on":"Mic off"};
+const setVol=()=>document.querySelectorAll("video").forEach(v=>{if(v.id!=="r"+sid&&v.id!=="prev"){v.volume=vol;v.muted=!spk}});
+$("#vol").oninput=e=>{vol=+e.target.value;setVol()};$("#cs").onclick=()=>{spk=!spk;$("#cs").textContent=spk?"Sound on":"Sound off";setVol()};
+
+let watching=null;
+function drawNow(){const n=$("#now");n.replaceChildren();const l=peers.filter(p=>p.presence&&p.presence.live&&p.presence.sid!==sid);
+ if(!l.length){n.textContent="Nobody is live.";return}
+ l.forEach(p=>{const u=users[p.presence.uid]||{name:"Someone"},b=E("button","mode row","▶ "+u.name+" · "+(p.presence.live.k==="v"?"TV":"Radio")+(p.presence.live.m==="c"?" · comments":""));
+  b.onclick=()=>{watching=p.presence.sid;$("#cl").replaceChildren();$("#cm2").hidden=false;$("#cin").hidden=p.presence.live.m!=="c";room.emit("sig",{to:watching,from:sid,w:1})};n.append(b)})}
+function cmt(c){const d=E("div","m",c.n+": "+c.t);$("#cl").append(d);d.scrollIntoView()}
+$("#cb").onclick=()=>{const t=$("#ct").value.trim(),l=live?sid:watching;if(!t||!l)return;const c={l,n:me.name,t};room&&room.emit("cmt",c);cmt(c);$("#ct").value=""};
+$("#lg").onclick=async()=>{if(live){live.stop();return}
+ const vid=$("#lk").value==="v",mic=await navigator.mediaDevices.getUserMedia({audio:true,video:vid}),ac=new AudioContext(),dest=ac.createMediaStreamDestination();
+ ac.createMediaStreamSource(new MediaStream(mic.getAudioTracks())).connect(dest);let beat=null;
+ const f=$("#beat").files[0];if(f){beat=new Audio(URL.createObjectURL(f));beat.loop=true;const s=ac.createMediaElementSource(beat),g=ac.createGain();g.gain.value=.7;s.connect(g);g.connect(dest);g.connect(ac.destination);beat.play()}
+ const out=new MediaStream([...dest.stream.getAudioTracks(),...mic.getVideoTracks()]),m=$("#lm").value;
+ live={out,stop(){mic.getTracks().forEach(t=>t.stop());beat&&beat.pause();ac.close();rec&&rec.stop();Object.keys(pcs).forEach(s=>pcs[s].x==="live"&&drop(s));room&&room.presence({live:null});live=null;$("#lg").textContent="● Go Live";$("#lr").hidden=true;$("#prev").hidden=true;$("#cm2").hidden=true}};
+ $("#prev").srcObject=new MediaStream(mic.getVideoTracks());$("#prev").hidden=!vid;$("#lg").textContent="■ End Live";$("#lr").hidden=false;
+ if(m==="c"){$("#cm2").hidden=false;$("#cin").hidden=false;$("#cl").replaceChildren()}
+ room&&await room.presence({live:{k:vid?"v":"a",m}})};
+$("#lr").onclick=()=>{if(rec){rec.stop();return}const ch=[],vid=live.out.getVideoTracks().length>0;rec=new MediaRecorder(live.out);rec.ondataavailable=e=>ch.push(e.data);$("#lr").textContent="⏹ Stop recording";
+ rec.onstop=async()=>{const b=new Blob(ch,{type:rec.mimeType}),n="live-"+new Date().toISOString().slice(0,16).replace(/[:T]/g,"-")+(vid?".webm":".weba");rec=null;$("#lr").textContent="⏺ Record";await put({id:Date.now(),n,b});drawRecs()};rec.start(1000)};
+const idb=new Promise(r=>{try{const q=indexedDB.open("cl",1);q.onupgradeneeded=()=>q.result.createObjectStore("r",{keyPath:"id"});q.onsuccess=()=>r(q.result);q.onerror=()=>r(null)}catch(e){r(null)}});
+async function put(o){const d=await idb;d&&d.transaction("r","readwrite").objectStore("r").put(o)}
+async function drawRecs(){const d=await idb,b=$("#recs");b.replaceChildren();if(!d)return;
+ d.transaction("r").objectStore("r").getAll().onsuccess=e=>{e.target.result.forEach(o=>{const r=E("div","row");r.append(E("span",0,o.n));const p=E("button","mode","Play"),s=E("button","mode","Save to files");
+  p.onclick=()=>{const m=E(o.n.endsWith("webm")?"video":"audio");m.controls=true;m.src=URL.createObjectURL(o.b);r.after(m);m.play()};
+  s.onclick=async()=>{try{if(typeof claude==="undefined"){const a=E("a");a.href=URL.createObjectURL(o.b);a.download=o.n;a.click()}else{const dl=await claude.use("downloads");await dl.save({filename:o.n,data:o.b})}}catch(x){$("#msg").textContent="Could not save file."}};r.append(p,s);b.append(r)});if(!e.target.result.length)b.append(E("p","hint","None yet."))}}
+
+const hash=async s=>[...new Uint8Array(await crypto.subtle.digest("SHA-256",new TextEncoder().encode(s)))].map(x=>x.toString(16).padStart(2,"0")).join("");
+function ask(type,box){return new Promise(res=>{box.replaceChildren();if(type==="pt"){let s=[];const g=E("div","pat");for(let i=0;i<9;i++){const d=E("i");d.onclick=()=>{if(s.includes(i))return;s.push(i);d.className="s";if(s.length>=4)ok.hidden=false};g.append(d)}const ok=E("button","mode","Confirm");ok.hidden=true;ok.onclick=()=>res(s.join("-"));box.append(g,ok)}
+ else{const i=E("input");i.type="password";i.placeholder=type==="pin"?"PIN":"Password";if(type==="pin")i.inputMode="numeric";const ok=E("button","mode","OK");ok.onclick=()=>i.value&&res(i.value);box.append(i,ok)}})}
+async function openMe(){$("#pic").src=me.pic||"";const l=JSON.parse(localStorage.getItem("lk")||"null");if(l&&!unlocked){$("#lock").hidden=false;for(;;){const a=await ask(l.t,$("#lbox"));if(await hash(a)===l.h){unlocked=true;$("#lock").hidden=true;return}$("#lbox").append(E("p","hint","Wrong, try again."))}}}
+$("#lset").onclick=async()=>{const t=$("#lt").value,a=await ask(t,$("#ls"));localStorage.setItem("lk",JSON.stringify({t,h:await hash(a)}));$("#ls").replaceChildren(E("p","hint","Lock set."))};
+$("#lclr").onclick=()=>{localStorage.removeItem("lk");$("#ls").replaceChildren(E("p","hint","Lock removed."))};
+$("#pf").onchange=e=>{const f=e.target.files[0];if(!f)return;const im=new Image();im.onload=()=>{const c=E("canvas");c.width=c.height=128;const x=c.getContext("2d"),s=Math.min(im.width,im.height);x.drawImage(im,(im.width-s)/2,(im.height-s)/2,s,s,0,0,128,128);me.pic=c.toDataURL("image/jpeg",.7);$("#pic").src=me.pic;localStorage.setItem("pic",me.pic);db&&db.doc("users/"+me.id).update({pic:me.pic})};im.src=URL.createObjectURL(f)};
+["gesturestart","gesturechange","gestureend"].forEach(t=>document.addEventListener(t,e=>e.preventDefault()));
+document.addEventListener("touchmove",e=>{if(e.touches.length>1)e.preventDefault()},{passive:false});
+let _t=0;document.addEventListener("touchend",e=>{const n=Date.now();if(n-_t<300)e.preventDefault();_t=n},{passive:false});
+boot();
+if("serviceWorker"in navigator)navigator.serviceWorker.register("sw.js").catch(()=>{});
+</script></body></html>
